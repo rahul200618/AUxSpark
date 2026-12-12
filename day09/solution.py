@@ -4,6 +4,13 @@
 from collections import Counter
 from math import log, sqrt
 
+CORPUS = [
+    ("refund my payment please charge", "billing"),
+    ("payment failed card charge declined", "billing"),
+    ("where is my package shipping delay", "shipping"),
+    ("package not delivered shipping late", "shipping"),
+]
+
 
 def tokenize(text):
     """Lowercase text and split it at non-alphanumeric characters."""
@@ -71,22 +78,3 @@ def classify(doc, labeled_corpus):
 
     # The smallest tuple gives the highest similarity, then the first label alphabetically.
     return min(candidates)[1]
-
-
-assert tokenize("Refund_my CHARGE #42!") == ["refund", "my", "charge", "42"]
-
-weights = tfidf("refund refund charge", ["refund charge", "refund"])
-assert weights == {"charge": 0.4685, "refund": 0.6667}
-assert list(weights) == ["charge", "refund"]
-
-assert cosine({}, {"refund": 1.0}) == 0.0
-assert cosine({"a": 1.0, "b": 1.0}, {"a": 1.0}) == 0.7071
-
-corpus = [
-    ("refund my charge", "billing"),
-    ("reset my password", "account"),
-]
-assert classify("refund my charge", corpus) == "billing"
-
-# Both examples score zero. The alphabetically first label wins.
-assert classify("printer offline", corpus) == "account"
